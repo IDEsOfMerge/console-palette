@@ -9,14 +9,14 @@ body:
     attributes:
       value: |
         Thanks for proposing a new console for **Console Palette**!
-        Every console ships as a matched **Light & Dark** pair synthesized in **OKLCH** and verified against **WCAG 2.1 AA**, **APCA-W3**, **CIEDE2000**, and **Machado et al. (2009)** CVD gates.
+        Every console ships as a matched **Light & Dark** pair synthesized in **OKLCH** and verified against **WCAG 2.1 AA**, **OKLab |ΔL|**, **CIEDE2000**, and **Machado et al. (2009)** CVD gates.
 
   - type: input
     id: console_name
     attributes:
       label: Console name & manufacturer
       description: Full hardware name and maker.
-      placeholder: "e.g., Sega Game Gear (Sega), Nintendo Wii U (Nintendo), Virtual Boy (Nintendo), Atari Lynx (Atari), WonderSwan (Bandai), Playdate (Panic)"
+      placeholder: "e.g., Sega Game Gear (Sega), Nintendo Wii U (Nintendo), Philips CD-i (Philips), WonderSwan (Bandai), Neo Geo Pocket Color (SNK), Gizmondo (Tiger Telematics)"
     validations:
       required: true
 
@@ -25,7 +25,7 @@ body:
     attributes:
       label: Launch year & hardware era
       description: Original launch year and console generation / hardware category.
-      placeholder: "e.g., 1990 — 8-bit/16-bit Portable · or 2022 — Modern Indie Handheld"
+      placeholder: "e.g., 1990 — 8-bit/16-bit Portable · or 2012 — HD Console & GamePad"
     validations:
       required: true
 

@@ -2,9 +2,9 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/banner/banner-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/banner/banner-light.png">
-  <img alt="Console Palette — 49 Years of Hardware (1977–2026) · 39 Iconic Gaming Consoles · 78 Light &amp; Dark Themes · VS Code / Positron · OKLCH Colorimetry · 100% WCAG AA · APCA-W3 · CIEDE2000 · CVD Safe" src="assets/banner/banner-dark.png" width="900">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/IDEsOfMerge/console-palette/main/assets/banner/banner-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/IDEsOfMerge/console-palette/main/assets/banner/banner-light.png">
+  <img alt="Console Palette — 49 Years of Hardware (1977–2026) · 39 Iconic Gaming Consoles · 78 Light &amp; Dark Themes · VS Code / Positron · OKLCH Colorimetry · 100% WCAG AA · OKLab |ΔL| · CIEDE2000 · CVD Safe" src="assets/banner/banner-dark.png" width="900">
 </picture>
 
 # Console Palette
@@ -16,12 +16,12 @@
 
 ![hardware eras](https://img.shields.io/badge/hardware_eras-1977%E2%80%932026-3B8CE8?style=flat-square)
 [![explorer](https://img.shields.io/badge/live_explorer-interactive_workbench-6247B8?style=flat-square)](https://idesofmerge.github.io/console-palette/)
-[![build](https://github.com/idesofmerge/console-palette/actions/workflows/build.yml/badge.svg)](https://github.com/idesofmerge/console-palette/actions/workflows/build.yml)
-![version](https://img.shields.io/badge/version-1.2.0-264EB5?style=flat-square)
+[![build](https://github.com/IDEsOfMerge/console-palette/actions/workflows/build.yml/badge.svg)](https://github.com/IDEsOfMerge/console-palette/actions/workflows/build.yml)
+![version](https://img.shields.io/badge/version-1.2.1-264EB5?style=flat-square)
 ![themes](https://img.shields.io/badge/themes-78-7209B7?style=flat-square)
 ![consoles](https://img.shields.io/badge/consoles-39-00A896?style=flat-square)
 ![contrast](https://img.shields.io/badge/WCAG_AA-100%25_(1560%2F1560)-2A5F25?style=flat-square)
-![perceptual](https://img.shields.io/badge/OKLCH_%C2%B7_APCA_%C2%B7_CIEDE2000-verified-1B5EA8?style=flat-square)
+![perceptual](https://img.shields.io/badge/OKLCH_%C2%B7_OKLab_%CE%94L_%C2%B7_CIEDE2000-verified-1B5EA8?style=flat-square)
 ![license](https://img.shields.io/badge/license-MIT-blue?style=flat-square)
 
 **[Launch the Live Interactive Workbench & Colorimetry Explorer ↗](https://idesofmerge.github.io/console-palette/)**
@@ -43,13 +43,13 @@ Every pair in **Console Palette** is individually authored from its machine's au
 - **Game Boy Dark** & **Virtual Boy Dark** honor Nintendo's most iconic display experiments — the 1989 DMG-01's 4-shade olive STN LCD (`#0F380F`–`#9BBC0F`) with a perceptually monotonic OKLCH ramp, and the 1995 pitch-black stereoscopic visor illuminated by blazing 650nm crimson LEDs.
 - **Playdate**, **Nintendo Switch 2**, **ROG Xbox Ally**, **Steam Machine**, and **Steam Frame** carry the craft all the way through **2026** — canary yellow & 1-bit Sharp Memory LCD ink, magnetic Joy-Con 2 Light Blue & Light Red rails, White/Black Ally emerald & ROG crimson, 6-inch cube walnut/red-fabric faceplates with 17-LED cyan-blue progress strips, and pancake-lens SteamVR teal with Half-Life Lambda amber.
 
-Every palette is synthesized and verified in **OKLCH** perceptual color space against **WCAG 2.1**, **APCA-W3**, **CIEDE2000** (ΔE₀₀), and **Machado et al. (2009)** dichromacy simulation. Design inspiration comes strictly from **industrial color language and hardware atmosphere** — no console logos, trademarks, sprites, or copyrighted assets are included or referenced anywhere in this repository.
+Every palette is synthesized and verified in **OKLCH** perceptual color space against **WCAG 2.1**, **OKLab `|ΔL|`**, **CIEDE2000** (ΔE₀₀), and **Machado et al. (2009)** dichromacy simulation. Design inspiration comes strictly from **industrial color language and hardware atmosphere** — no console logos, trademarks, sprites, or copyrighted assets are included or referenced anywhere in this repository.
 
 ## The 39 consoles, by launch year
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/release-timeline-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/diagrams/release-timeline-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/IDEsOfMerge/console-palette/main/assets/diagrams/release-timeline-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/IDEsOfMerge/console-palette/main/assets/diagrams/release-timeline-light.png">
   <img alt="Console Palette — 39 Iconic Gaming Consoles by Launch Year (1977–2026) across 7 hardware eras: 8-bit Pioneers (Atari 2600, NES, Master System, Game Boy, Atari Lynx), 16-bit Golden Age (TurboGrafx-16, Sega Genesis, SNES, Neo Geo AES), 32/64-bit Polygon (Atari Jaguar, Sega Saturn, PlayStation, Virtual Boy, Nintendo 64, Game Boy Color), 128-bit &amp; Millennial (Sega Dreamcast, PlayStation 2, Game Boy Advance, GameCube, Xbox), HD, Motion &amp; Portable (Nintendo DS, PSP, Xbox 360, Nintendo Wii, PlayStation 3, Nintendo 3DS, PS Vita), Modern &amp; Hybrid (PlayStation 4, Xbox One, Nintendo Switch, PlayStation 5, Xbox Series X|S, Steam Deck, Playdate), and Next-Gen &amp; Spatial (PlayStation Portal, Nintendo Switch 2, ROG Xbox Ally, Steam Machine, Steam Frame)" src="assets/diagrams/release-timeline-dark.png" width="900">
 </picture>
 
@@ -198,9 +198,21 @@ Each swatch strip reads left to right: **background · keywords · strings · fu
 
 </details>
 
-## Installing from the Marketplace or Open VSX
+## Installing
 
-Search for **Console Palette** in the Extensions view (`Ctrl+Shift+X` / `Cmd+Shift+X`) in VS Code, Positron, or any VS Code-compatible editor, or install from the command line:
+### Direct install from GitHub Releases (`.vsix`)
+
+Download the latest **`console-palette-1.2.1.vsix`** package from **[GitHub Releases](https://github.com/IDEsOfMerge/console-palette/releases/latest)** and install it from the command line (or via **Extensions → `...` → Install from VSIX…**):
+
+```sh
+code --install-extension console-palette-1.2.1.vsix
+# or in Positron:
+positron --install-extension console-palette-1.2.1.vsix
+```
+
+### VS Code Marketplace & Open VSX *(Coming Soon)*
+
+Marketplace and Open VSX publishing (`idesofmerge.console-palette`) is staged via automated release workflows and coming soon. Once live, you'll also be able to install directly from the Extensions view (`Ctrl+Shift+X` / `Cmd+Shift+X`) or CLI:
 
 ```sh
 code --install-extension idesofmerge.console-palette
@@ -208,15 +220,15 @@ code --install-extension idesofmerge.console-palette
 positron --install-extension idesofmerge.console-palette
 ```
 
-## Packaging & installing locally
+## Packaging & installing from source
 
 From this repository root:
 
 ```sh
-npx --yes @vscode/vsce package
-code --install-extension console-palette-1.2.0.vsix
+npx --yes @vscode/vsce@4.1.1 package
+code --install-extension console-palette-1.2.1.vsix
 # or in Positron:
-positron --install-extension console-palette-1.2.0.vsix
+positron --install-extension console-palette-1.2.1.vsix
 ```
 
 Or launch an Extension Development Host without packaging:
@@ -244,17 +256,17 @@ Run **Console Palette: Toggle Theme** from the Command Palette or press `Ctrl+K 
 ## How the themes are built
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/build-pipeline-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/diagrams/build-pipeline-light.png">
-  <img alt="Console Palette Build, Colorimetry &amp; Validation Pipeline: palettes/*.js (78 bespoke console palettes) and shared scripts/color-science.js (OKLCH, WCAG, APCA, CIEDE2000, Machado CVD) feed scripts/generate-themes.js and scripts/generate-explorer.js to emit theme-metadata.json, package.json, themes/*.json, site/index.html, and assets/explorer/explorer.html; theme-metadata.json is read at runtime by extension.js, while scripts/validate.js and 51 unit tests audit 1,560/1,560 WCAG AA + APCA-W3, CIEDE2000 + Machado CVD, zero-CDN Explorer CSP, and 11,856 verified Positron keys so CI and vsce package succeed" src="assets/diagrams/build-pipeline-dark.png" width="900">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/IDEsOfMerge/console-palette/main/assets/diagrams/build-pipeline-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/IDEsOfMerge/console-palette/main/assets/diagrams/build-pipeline-light.png">
+  <img alt="Console Palette Build, Colorimetry &amp; Validation Pipeline: palettes/*.js (78 bespoke console palettes) and shared scripts/color-science.js (OKLCH, WCAG, OKLab |ΔL|, CIEDE2000, Machado CVD) feed scripts/generate-themes.js and scripts/generate-explorer.js to emit theme-metadata.json, package.json, themes/*.json, site/index.html, and assets/explorer/explorer.html; theme-metadata.json is read at runtime by extension.js, while scripts/validate.js and 56 unit tests audit 1,560/1,560 WCAG AA + OKLab |ΔL|, CIEDE2000 + Machado CVD, zero-CDN Explorer CSP, and 11,856 verified Positron keys so CI and vsce package succeed" src="assets/diagrams/build-pipeline-dark.png" width="900">
 </picture>
 
-Hand-authoring ~400 workbench, Command Center, AI Chat/Inline Chat, Test Explorer, Terminal Sticky Scroll, TextMate, semantic-token, and Positron IDE keys across 78 themes doesn't scale by hand, so `scripts/generate-themes.js` expands each console's ~45-token hardware palette (`palettes/*.js`) using OKLCH perceptual mixing, `scripts/generate-explorer.js` compiles the self-contained GitHub Pages (`site/index.html`) and VS Code Webview (`assets/explorer/explorer.html`) interactive explorers from those same modules, and `scripts/validate.js` + `test/*.test.js` enforce multi-gate colorimetric, zero-CDN CSP, and unit-test verification on every build (see [CONTRIBUTING.md](CONTRIBUTING.md) for details):
+Hand-authoring 447 workbench, Command Center, AI Chat/Inline Chat, Test Explorer, Terminal Sticky Scroll, TextMate, semantic-token, and Positron IDE keys across 78 themes doesn't scale by hand, so `scripts/generate-themes.js` expands each console's ~45-token hardware palette (`palettes/*.js`) using OKLCH perceptual mixing, `scripts/generate-explorer.js` compiles the self-contained GitHub Pages (`site/index.html`) and VS Code Webview (`assets/explorer/explorer.html`) interactive explorers from those same modules, and `scripts/validate.js` + `test/*.test.js` enforce multi-gate colorimetric, zero-CDN CSP, and unit-test verification on every build (see [CONTRIBUTING.md](CONTRIBUTING.md) for details):
 
 ```sh
 npm run build                            # regenerate themes/*.json, package.json, theme-metadata.json & Explorer bundles
 npm run validate                         # audit all 78 themes, Explorer CSP & Positron key provenance
-npm test                                 # run 51 zero-dependency unit tests (node --test test/*.test.js)
+npm test                                 # run 56 zero-dependency unit tests (node --test test/*.test.js)
 npm run swatches                         # regenerate 677 local swatch PNGs in assets/swatches/
 npm run package                          # package lightweight .vsix (README-only media excluded)
 python3 scripts/generate-icon.py         # regenerate 4x supersampled 3D-beveled Light/Dark gamepad icon
@@ -268,21 +280,21 @@ python3 scripts/generate-showcase-gif.py # regenerate animated VS Code / Positro
 Every single theme must clear strict automated perceptual gates before `generate-themes.js` or `validate.js` will succeed:
 
 - **100% WCAG 2.1 AA compliance (`1,560 / 1,560` foreground & syntax tokens)**: all 20 foreground/syntax tokens in all 78 themes clear **≥ 4.5:1** on `editor.background` (actual range across the family: **`4.61:1` to `16.53:1`**) and **≥ 3.8:1** on `editor.lineHighlightBackground`.
-- **APCA-W3 spatial contrast**: primary body text (`fg` on `bg`) achieves **`|Lc| = 83.2` to `99.8`** (`12.65:1`–`16.53:1` WCAG) across all 77 polychromatic themes, tuned to avoid OLED halation in Dark mode while keeping Light plastic-shell surfaces glare-free and crisp.
+- **OKLab perceptual lightness contrast (`|ΔL|`)**: primary body text (`fg` on `bg`) achieves **`|ΔL| = 0.677` to `0.766`** (`12.65:1`–`16.53:1` WCAG) across all 77 polychromatic themes (`|ΔL| = 0.557` on monochrome *Game Boy Dark*), tuned to avoid OLED halation in Dark mode while keeping Light plastic-shell surfaces glare-free and crisp.
 - **Figure–ground hierarchy**: comments (`fgComment`) clear AA comfortably (`4.77:1`–`6.96:1`) while remaining perceptually subordinate to active code tokens so documentation never competes with control flow.
 - **1,248 / 1,248 ANSI terminal tokens verified**: all 16 ANSI colors in every integrated terminal / Positron console clear contrast gates while preserving canonical terminal hue bands (so red errors stay red and green diffs stay green regardless of a console's keyword accent).
 
-| Representative Theme | Editor `fg` / `bg` (WCAG) | Editor `fg` / `bg` (`|Lc|` APCA) | Comment / `bg` | Tightest foreground/syntax role / `bg` |
+| Representative Theme | Editor `fg` / `bg` (WCAG) | Editor `fg` / `bg` (OKLab `|ΔL|`) | Comment / `bg` | Tightest foreground/syntax role / `bg` |
 |---|---|---|---|---|
-| **Nintendo Switch Light** | `16.23:1` | `98.4` | `6.77:1` | `5.12:1` |
-| **Sega Dreamcast Light** | `16.11:1` | `98.2` | `6.76:1` | `5.16:1` |
-| **Nintendo Switch 2 Light** | `16.00:1` | `97.6` | `6.73:1` | `4.95:1` |
-| **Playdate Light** | `15.84:1` | `96.7` | `6.65:1` | `5.04:1` |
-| **Virtual Boy Dark** | `14.31:1` | `84.0` | `6.64:1` | `4.71:1` |
-| **SNES Light** | `13.82:1` | `88.1` | `5.84:1` | `4.75:1` |
-| **Nintendo 64 Light** | `13.57:1` | `86.9` | `5.66:1` | `4.72:1` |
-| **Steam Machine Dark** | `13.57:1` | `84.2` | `6.28:1` | `5.09:1` |
-| **Game Boy Dark** *(1989 DMG-01 LCD ramp)* | `8.83:1` | `74.8` | `4.77:1` | `4.61:1` |
+| **Nintendo Switch Light** | `16.23:1` | `0.760` | `6.77:1` | `5.12:1` |
+| **Sega Dreamcast Light** | `16.11:1` | `0.757` | `6.76:1` | `5.16:1` |
+| **Nintendo Switch 2 Light** | `16.00:1` | `0.755` | `6.73:1` | `4.95:1` |
+| **Playdate Light** | `15.84:1` | `0.751` | `6.65:1` | `5.04:1` |
+| **Virtual Boy Dark** | `14.31:1` | `0.752` | `6.64:1` | `4.71:1` |
+| **SNES Light** | `13.82:1` | `0.706` | `5.84:1` | `4.75:1` |
+| **Nintendo 64 Light** | `13.57:1` | `0.700` | `5.66:1` | `4.72:1` |
+| **Steam Machine Dark** | `13.57:1` | `0.711` | `6.28:1` | `5.09:1` |
+| **Game Boy Dark** *(1989 DMG-01 LCD ramp)* | `8.83:1` | `0.557` | `4.77:1` | `4.61:1` |
 
 ## Color science
 
@@ -326,7 +338,7 @@ Across all **6,084 role-pairs** (`78 themes × 78 pairs`) and **1,638 critical a
 - **Game Boy Dark (monochrome hardware tribute)**: accounts for the only **3** critical pairs below `10 ΔE*ab` in the entire 78-theme family (`accentStorage`/`colorError` at `2.46`, `accentKeyword`/`accentType` at `7.63`, and `accentKeyword`/`accentStorage` at `9.67`), preserved intentionally as a documented, faithful tribute to the 1989 Game Boy's single-hue olive LCD ramp while still clearing WCAG AA (`4.61:1`–`8.83:1`) on every token.
 
 ```sh
-node scripts/export-color-data.js                  # export 1,170 token rows (Lab + OKLCH + WCAG + APCA) to analysis/data/colors.csv
+node scripts/export-color-data.js                  # export 1,170 token rows (Lab + OKLCH + WCAG + OKLab ΔL) to analysis/data/colors.csv
 python3 scripts/generate-color-science-assets.py   # regenerate all high-DPI PNG plots + audit CSVs + metro map
 # Pure-R analytical scripts are also included:
 Rscript --vanilla analysis/color_science.R
@@ -343,4 +355,4 @@ Rscript --vanilla analysis/timeline_metro.R
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

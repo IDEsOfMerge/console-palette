@@ -113,18 +113,67 @@ describe('explorer: 78-theme CIEDE2000 similarity & MDS metadata invariants', ()
   });
 });
 
+const vm = require('node:vm');
+
+function hasExternalResourceUrl(html) {
+  if (/<(?:script|img)\b[^>]+(?:src|href)=["']https?:\/\//i.test(html)) return true;
+  const linkTags = html.match(/<link\b[^>]*>/gi) || [];
+  return linkTags.some(
+    (tag) => /\bhref=["']https?:\/\//i.test(tag) && !/\brel=["']canonical["']/i.test(tag)
+  );
+}
+
 describe('explorer: built HTML bundles & export formats', () => {
   for (const rel of ['site/index.html', 'assets/explorer/explorer.html']) {
-    it(`${rel} embeds MDS map, neighbor bar, all 8 export formats, and zero external URLs`, () => {
+    it(`${rel} embeds MDS map, neighbor bar, all 8 export formats, OKLab |ΔL|, disclaimer, and zero external resources`, () => {
       const html = fs.readFileSync(path.join(ROOT_DIR, rel), 'utf8');
       assert.ok(html.includes('id="map-strip"'));
       assert.ok(html.includes('id="mds-svg"'));
       assert.ok(html.includes('id="neighbor-bar"'));
       assert.ok(html.includes('const MDS_META = '));
+      assert.ok(html.includes('<th>OKLab |ΔL|</th>'));
+      assert.ok(html.includes('function oklabDeltaL('));
+      assert.ok(html.includes('Independent tribute — not affiliated with or endorsed by any hardware manufacturer.'));
+      assert.ok(html.includes('https://github.com/IDEsOfMerge/console-palette/releases/latest'));
+      assert.equal(html.includes('vscode:extension/'), false, `${rel} must not contain broken vscode:extension/ link`);
       for (const opt of ['vscode', 'ghostty', 'wezterm', 'alacritty', 'windowsterminal', 'kitty', 'iterm2', 'css']) {
         assert.ok(html.includes(`value="${opt}"`), `${rel} missing export option "${opt}"`);
       }
-      assert.equal(/<(?:script|link|img)\b[^>]+(?:src|href)=["']https?:\/\//i.test(html), false);
+      assert.equal(hasExternalResourceUrl(html), false);
     });
   }
+
+  it('site/index.html includes canonical link, Twitter Card metadata, and properly escaped meta ampersands', () => {
+    const html = fs.readFileSync(path.join(ROOT_DIR, 'site', 'index.html'), 'utf8');
+    assert.ok(html.includes('<link rel="canonical" href="https://idesofmerge.github.io/console-palette/" />'));
+    assert.ok(html.includes('<meta name="twitter:title"'));
+    assert.ok(html.includes('<meta name="twitter:description"'));
+    const metaTags = html.match(/<meta\b[^>]*>/gi) || [];
+    for (const tag of metaTags) {
+      assert.equal(/&(?!(?:amp|lt|gt|quot|#39|#x[0-9a-f]+|#[0-9]+);)/i.test(tag), false, `Unescaped & in meta tag: ${tag}`);
+    }
+  });
+
+  it('parseUrlHash safely decodes valid hashes and never throws on malformed percent-encoding like #%E0%A4%A', () => {
+    const html = fs.readFileSync(path.join(ROOT_DIR, 'site', 'index.html'), 'utf8');
+    const safeDecodeMatch = html.match(/function safeDecode\([\s\S]*?\n      \}/);
+    const parseHashMatch = html.match(/function parseUrlHash\([\s\S]*?\n      \}/);
+    assert.ok(safeDecodeMatch, 'Expected safeDecode function in site/index.html');
+    assert.ok(parseHashMatch, 'Expected parseUrlHash function in site/index.html');
+
+    const sandbox = {};
+    vm.runInNewContext(`${safeDecodeMatch[0]}\n${parseHashMatch[0]}\nthis.parseUrlHash = parseUrlHash;`, sandbox);
+
+    assert.deepEqual(
+      { ...sandbox.parseUrlHash('#playdate-light&compare=atari2600-light&cvd=deutan&map=light') },
+      { slug: 'playdate-light', compare: 'atari2600-light', cvd: 'deutan', map: 'light' }
+    );
+    assert.doesNotThrow(() => sandbox.parseUrlHash('#%E0%A4%A'));
+    assert.deepEqual({ ...sandbox.parseUrlHash('#%E0%A4%A') }, { slug: '%E0%A4%A' });
+    assert.deepEqual(
+      { ...sandbox.parseUrlHash('#snes-dark&compare=%E0%A4%A&%E0%A4%A=bad') },
+      { slug: 'snes-dark', compare: '%E0%A4%A', '%E0%A4%A': 'bad' }
+    );
+    assert.deepEqual({ ...sandbox.parseUrlHash('') }, {});
+  });
 });

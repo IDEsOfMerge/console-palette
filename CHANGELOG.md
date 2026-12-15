@@ -2,6 +2,17 @@
 
 All notable changes to **Console Palette** will be documented in this file.
 
+## [1.2.1] — 2026-12-15
+
+### Changed
+- **Pure-MIT Colorimetry (`OKLab |ΔL|`) & Third-Party Notices**: replaced APCA-W3 contrast scoring (`apcaContrast` / `apca_lc`) with Björn Ottosson's Public Domain / MIT **OKLab perceptual lightness contrast (`oklabDeltaL(fg, bg) = L_bg − L_fg`)** across `scripts/color-science.js` (`|ΔL| ≥ 0.62` polychromatic, `≥ 0.45` monochrome), `scripts/export-color-data.js` (`oklab_dl` column), `scripts/generate-explorer.js`, `scripts/generate-diagrams.py`, `scripts/generate-banner.py`, `scripts/generate-showcase-gif.py`, `README.md`, `CONTRIBUTING.md`, walkthroughs, and unit tests. Added `THIRD_PARTY_NOTICES.md` documenting OKLab/OKLCH, WCAG 2.1, CIEDE2000, and Machado et al. (2009). **All 78 theme hex colors remain 100% unchanged.**
+- **Marketplace & Remote Readiness**: added `"extensionKind": ["ui", "workspace"]` and trimmed `package.json` `keywords` from `30` to `26` (`28 / 30` effective `@vscode/vsce@4.1.1` `TagsProcessor` tags), enforced automatically by `scripts/validate.js`. Converted all 6 `<picture><source srcset>` URLs in `README.md` to absolute `raw.githubusercontent.com` URLs, normalized `github.com/IDEsOfMerge/...` casing, updated the `README.md` install guide to lead with GitHub Releases `.vsix` downloads (marking Marketplace / Open VSX as *Coming Soon*), and corrected the documented workbench color-key count to `447`.
+
+### Fixed
+- **Explorer URL Hash Crash & Metadata**: wrapped `decodeURIComponent` in `safeDecode()` inside `parseUrlHash` so malformed URL hashes (e.g. `#%E0%A4%A`) never throw uncaught `URIError`; replaced the pre-publish `vscode:extension/` top-bar CTA with a direct GitHub Releases `Download .vsix ↗` link; added an explicit non-affiliation disclaimer to the Explorer footer; and added `<link rel="canonical">`, `twitter:title`, `twitter:description`, and escaped `&amp;` entities in HTML meta tags.
+- **Extension Hardening (`extension.js`)**: backported strict CSP3 delimiter stripping and single-pass placeholder replacement in `buildWebviewHtmlFromSource`, wrapped `QuickPick.onDidAccept` and `webview.onDidReceiveMessage` async handlers in `try/catch`, and guarded `openExplorer` to dispose any newly created panel if HTML loading throws. Expanded unit test coverage to **56 zero-dependency tests**.
+- **CI Supply-Chain Pinning & Issue Templates**: pinned all GitHub Actions in `.github/workflows/{build,release,publish,pages}.yml` to full commit SHAs along with `@vscode/vsce@4.1.1` and `ovsx@1.5.0`, added explicit `permissions: { contents: read }` to `build.yml`, removed the stale private-repo notice in `pages.yml`, updated `.github/ISSUE_TEMPLATE/config.yml` (`60` → `78` themes), replaced already-shipped examples in `.github/ISSUE_TEMPLATE/console-request.yml`, and removed untracked `scripts/__pycache__/`.
+
 ## [1.2.0] — 2026-11-21
 
 ### Added

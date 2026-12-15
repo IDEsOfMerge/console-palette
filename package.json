@@ -1,8 +1,8 @@
 {
   "name": "console-palette",
   "displayName": "Console Palette — Iconic Gaming Consoles",
-  "description": "Scientifically tuned Light and Dark color themes for 39 iconic gaming consoles across 49 years of hardware (1977–2026 · 78 themes) for VS Code and Positron — crafted in OKLCH with 100% WCAG AA contrast, APCA hierarchy, and CVD resilience.",
-  "version": "1.2.0",
+  "description": "Scientifically tuned Light and Dark color themes for 39 iconic gaming consoles across 49 years of hardware (1977–2026 · 78 themes) for VS Code and Positron — crafted in OKLCH with 100% WCAG AA contrast, OKLab |ΔL| lightness hierarchy, and CVD resilience.",
+  "version": "1.2.1",
   "publisher": "idesofmerge",
   "license": "MIT",
   "icon": "icon.png",
@@ -12,16 +12,20 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/idesofmerge/console-palette.git"
+    "url": "https://github.com/IDEsOfMerge/console-palette.git"
   },
   "bugs": {
-    "url": "https://github.com/idesofmerge/console-palette/issues"
+    "url": "https://github.com/IDEsOfMerge/console-palette/issues"
   },
   "homepage": "https://idesofmerge.github.io/console-palette/",
   "engines": {
     "vscode": "^1.90.0",
     "positron": ">=2025.1.0"
   },
+  "extensionKind": [
+    "ui",
+    "workspace"
+  ],
   "activationEvents": [
     "onStartupFinished"
   ],
@@ -30,7 +34,6 @@
   ],
   "keywords": [
     "theme",
-    "color theme",
     "gaming",
     "console",
     "retro",
@@ -50,9 +53,6 @@
     "xbox",
     "steam deck",
     "switch 2",
-    "atari lynx",
-    "virtual boy",
-    "steam machine",
     "oklch",
     "accessible",
     "colorblind",
@@ -65,10 +65,11 @@
     "build": "node scripts/generate-themes.js && node scripts/generate-explorer.js",
     "themes": "node scripts/generate-themes.js",
     "explorer": "node scripts/generate-explorer.js",
+    "export-data": "node scripts/export-color-data.js",
     "swatches": "node scripts/generate-swatches.js",
     "validate": "node scripts/validate.js",
     "test": "node --test test/*.test.js",
-    "package": "npx --yes @vscode/vsce package"
+    "package": "npx --yes @vscode/vsce@4.1.1 package"
   },
   "contributes": {
     "themes": [
@@ -561,7 +562,7 @@
           {
             "id": "colorScience",
             "title": "Launch the Interactive Palette & Colorimetry Explorer",
-            "description": "Inspect OKLCH coordinates, WCAG 2.1 + APCA contrast, OKLab chromaticity polygons, and real-time protanopia/deuteranopia/tritanopia simulations across all 78 themes — and live-sync any theme straight into your editor.\n[Open Interactive Explorer](command:consolePalette.openExplorer)",
+            "description": "Inspect OKLCH coordinates, WCAG 2.1 + OKLab |ΔL| contrast, OKLab chromaticity polygons, and real-time protanopia/deuteranopia/tritanopia simulations across all 78 themes — and live-sync any theme straight into your editor.\n[Open Interactive Explorer](command:consolePalette.openExplorer)",
             "media": {
               "markdown": "assets/walkthrough/color-science.md"
             },

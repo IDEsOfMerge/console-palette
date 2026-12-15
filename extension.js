@@ -209,12 +209,33 @@ function pickRandomTheme(currentLabel, options = {}) {
 }
 
 function buildWebviewHtmlFromSource(rawHtml, cspSource, nonce, initialThemeLabel) {
-  const cspMeta = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${cspSource} data:; style-src 'unsafe-inline'; script-src 'nonce-${nonce}';" />`;
+  const safeCspSource = escapeHtmlAttr(String(cspSource || '').replace(/[';,\x00-\x1f\x7f]/g, ''));
+  const safeNonce = escapeHtmlAttr(String(nonce || '').replace(/[';,\s\x00-\x1f\x7f]/g, ''));
+  const safeInitialTheme = escapeHtmlAttr(initialThemeLabel);
+  const cspMeta = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${safeCspSource} data:; style-src 'unsafe-inline'; script-src 'nonce-${safeNonce}';" />`;
 
-  return String(rawHtml)
-    .replace('{{CSP_META}}', () => cspMeta)
-    .replace(/\{\{CSP_NONCE\}\}/g, () => nonce)
-    .replace('data-initial-theme=""', () => `data-initial-theme="${escapeHtmlAttr(initialThemeLabel)}"`);
+  let replacedCspMeta = false;
+  let replacedInitialTheme = false;
+
+  return String(rawHtml).replace(
+    /\{\{CSP_META\}\}|\{\{CSP_NONCE\}\}|data-initial-theme=""/g,
+    (match) => {
+      if (match === '{{CSP_META}}') {
+        if (replacedCspMeta) return match;
+        replacedCspMeta = true;
+        return cspMeta;
+      }
+      if (match === '{{CSP_NONCE}}') {
+        return safeNonce;
+      }
+      if (match === 'data-initial-theme=""') {
+        if (replacedInitialTheme) return match;
+        replacedInitialTheme = true;
+        return `data-initial-theme="${safeInitialTheme}"`;
+      }
+      return match;
+    }
+  );
 }
 
 function buildWebviewHtml(context, webview, initialThemeLabel) {
@@ -254,7 +275,8 @@ function activate(context) {
       updateStatusBarItem();
     }
     if (themeChanged && explorerPanel) {
-      const currentLabel = vscode.workspace.getConfiguration('workbench').get('colorTheme');
+      const rawLabel = vscode.workspace.getConfiguration('workbench').get('colorTheme');
+      const currentLabel = typeof rawLabel === 'string' ? rawLabel : '';
       explorerPanel.webview
         .postMessage({ type: 'activeThemeChanged', label: currentLabel })
         .then(undefined, () => {});
@@ -306,11 +328,17 @@ function activate(context) {
       });
 
       qp.onDidAccept(async () => {
-        const selected = qp.selectedItems && qp.selectedItems[0];
-        if (selected && selected.themeLabel) {
-          accepted = true;
-          qp.hide();
-          await setTheme(selected.themeLabel);
+        try {
+          const selected = qp.selectedItems && qp.selectedItems[0];
+          if (selected && selected.themeLabel) {
+            accepted = true;
+            qp.hide();
+            await setTheme(selected.themeLabel);
+          }
+        } catch (err) {
+          vscode.window.showErrorMessage(
+            `Console Palette: failed to apply theme -- ${err instanceof Error ? err.message : String(err)}`
+          );
         }
       });
 
@@ -364,11 +392,17 @@ function activate(context) {
       });
 
       qp.onDidAccept(async () => {
-        const selected = qp.selectedItems && qp.selectedItems[0];
-        if (selected && selected.themeLabel) {
-          accepted = true;
-          qp.hide();
-          await setTheme(selected.themeLabel);
+        try {
+          const selected = qp.selectedItems && qp.selectedItems[0];
+          if (selected && selected.themeLabel) {
+            accepted = true;
+            qp.hide();
+            await setTheme(selected.themeLabel);
+          }
+        } catch (err) {
+          vscode.window.showErrorMessage(
+            `Console Palette: failed to apply theme -- ${err instanceof Error ? err.message : String(err)}`
+          );
         }
       });
 
@@ -475,15 +509,17 @@ function activate(context) {
   });
 
   const explorerDisposable = vscode.commands.registerCommand(EXPLORER_COMMAND_ID, () => {
+    let panel = null;
     try {
-      const currentLabel = vscode.workspace.getConfiguration('workbench').get('colorTheme') || '';
+      const rawLabel = vscode.workspace.getConfiguration('workbench').get('colorTheme');
+      const currentLabel = typeof rawLabel === 'string' ? rawLabel : '';
       if (explorerPanel) {
         explorerPanel.reveal(vscode.ViewColumn.Active);
         explorerPanel.webview.postMessage({ type: 'activeThemeChanged', label: currentLabel }).then(undefined, () => {});
         return;
       }
 
-      explorerPanel = vscode.window.createWebviewPanel(
+      panel = vscode.window.createWebviewPanel(
         'consolePalette.explorer',
         'Console Palette Explorer',
         vscode.ViewColumn.Active,
@@ -494,30 +530,47 @@ function activate(context) {
         }
       );
 
-      explorerPanel.iconPath = vscode.Uri.joinPath(context.extensionUri, 'icon.png');
-      explorerPanel.webview.html = buildWebviewHtml(context, explorerPanel.webview, currentLabel);
+      panel.iconPath = vscode.Uri.joinPath(context.extensionUri, 'icon.png');
+      panel.webview.html = buildWebviewHtml(context, panel.webview, currentLabel);
 
-      explorerPanel.webview.onDidReceiveMessage(
+      panel.webview.onDidReceiveMessage(
         async (msg) => {
-          if (!msg || typeof msg !== 'object') return;
-          if (msg.type === 'applyTheme' && typeof msg.label === 'string' && findByLabel(msg.label)) {
-            await setTheme(msg.label);
-          } else if (msg.type === 'copyText' && typeof msg.text === 'string') {
-            await vscode.env.clipboard.writeText(msg.text);
+          try {
+            if (!msg || typeof msg !== 'object') return;
+            if (msg.type === 'applyTheme' && typeof msg.label === 'string' && findByLabel(msg.label)) {
+              await setTheme(msg.label);
+            } else if (msg.type === 'copyText' && typeof msg.text === 'string') {
+              await vscode.env.clipboard.writeText(msg.text);
+            }
+          } catch (err) {
+            vscode.window.showErrorMessage(
+              `Console Palette: failed to handle Explorer action -- ${err instanceof Error ? err.message : String(err)}`
+            );
           }
         },
         undefined,
         context.subscriptions
       );
 
-      explorerPanel.onDidDispose(
+      panel.onDidDispose(
         () => {
-          explorerPanel = null;
+          if (explorerPanel === panel) {
+            explorerPanel = null;
+          }
         },
         undefined,
         context.subscriptions
       );
+
+      explorerPanel = panel;
     } catch (err) {
+      if (panel && !explorerPanel) {
+        try {
+          panel.dispose();
+        } catch {
+          // Ignore secondary dispose errors during cleanup of a failed panel.
+        }
+      }
       vscode.window.showErrorMessage(
         `Console Palette: failed to open Explorer -- ${err instanceof Error ? err.message : String(err)}`
       );

@@ -370,14 +370,17 @@ function buildHtml({ dataset, mdsMeta, target }) {
   const scriptOpen = isWeb ? '<script>' : '<script nonce="{{CSP_NONCE}}">';
   const seoTags = isWeb
     ? `
-  <meta name="description" content="Interactive workbench preview and perceptual colorimetry explorer for Console Palette — featuring 78 scientifically tuned Light and Dark VS Code & Positron themes across 39 iconic gaming consoles (1977–2026)." />
-  <meta property="og:title" content="Console Palette — Interactive Workbench & Colorimetry Explorer" />
-  <meta property="og:description" content="Explore all 78 OKLCH-calibrated Light and Dark themes for VS Code & Positron across 39 iconic consoles with live R/Python/TypeScript syntax previews, interactive CIEDE2000 similarity map, WCAG 2.1 + APCA contrast readouts, and real-time dichromacy simulation." />
+  <meta name="description" content="Interactive workbench preview and perceptual colorimetry explorer for Console Palette — featuring 78 scientifically tuned Light and Dark VS Code &amp; Positron themes across 39 iconic gaming consoles (1977–2026)." />
+  <link rel="canonical" href="https://idesofmerge.github.io/console-palette/" />
+  <meta property="og:title" content="Console Palette — Interactive Workbench &amp; Colorimetry Explorer" />
+  <meta property="og:description" content="Explore all 78 OKLCH-calibrated Light and Dark themes for VS Code &amp; Positron across 39 iconic consoles with live R/Python/TypeScript syntax previews, interactive CIEDE2000 similarity map, WCAG 2.1 + OKLab |ΔL| contrast readouts, and real-time dichromacy simulation." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://idesofmerge.github.io/console-palette/" />
   <meta property="og:image" content="https://idesofmerge.github.io/console-palette/og-preview.png" />
-  <meta property="og:image:alt" content="Console Palette — 39 Iconic Gaming Consoles · 78 OKLCH Themes for VS Code & Positron" />
+  <meta property="og:image:alt" content="Console Palette — 39 Iconic Gaming Consoles · 78 OKLCH Themes for VS Code &amp; Positron" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Console Palette — Interactive Workbench &amp; Colorimetry Explorer" />
+  <meta name="twitter:description" content="Explore all 78 OKLCH-calibrated Light and Dark themes for VS Code &amp; Positron across 39 iconic consoles with live R/Python/TypeScript syntax previews, interactive CIEDE2000 similarity map, WCAG 2.1 + OKLab |ΔL| contrast readouts, and real-time dichromacy simulation." />
   <meta name="twitter:image" content="https://idesofmerge.github.io/console-palette/og-preview.png" />
   <link rel="icon" type="image/png" href="icon.png" />`
     : '';
@@ -1984,7 +1987,7 @@ function buildHtml({ dataset, mdsMeta, target }) {
                 <th>OKLCH (L% · C · H°)</th>
                 <th>WCAG / bg</th>
                 <th>WCAG / line</th>
-                <th>APCA |Lc|</th>
+                <th>OKLab |ΔL|</th>
               </tr>
             </thead>
             <tbody id="audit-tbody"></tbody>
@@ -2017,7 +2020,7 @@ function buildHtml({ dataset, mdsMeta, target }) {
     </section>
 
     <footer class="foot">
-      <span>Every color synthesized in OKLCH &amp; verified against WCAG 2.1, APCA-W3, CIEDE2000 &amp; Machado et al. (2009) dichromacy matrices. Zero copyrighted console logos or artwork.</span>
+      <span>Every color synthesized in OKLCH &amp; verified against WCAG 2.1, OKLab |ΔL|, CIEDE2000 &amp; Machado et al. (2009) dichromacy matrices. Independent tribute — not affiliated with or endorsed by any hardware manufacturer. Zero copyrighted console logos or artwork.</span>
       <span id="footer-links"></span>
     </footer>
   </div>
@@ -2097,20 +2100,8 @@ function buildHtml({ dataset, mdsMeta, target }) {
         const l1 = relLum(h1), l2 = relLum(h2);
         return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
       }
-      function apcaLc(txtHex, bgHex) {
-        const lin = (h) => hexToRgb(h).map((c) => Math.pow(c / 255, 2.4));
-        const yOf = ([r, g, b]) => {
-          const y = 0.2126729 * r + 0.7151522 * g + 0.0721750 * b;
-          return y > 0.022 ? y : y + Math.pow(0.022 - y, 1.414);
-        };
-        const yt = yOf(lin(txtHex)), yb = yOf(lin(bgHex));
-        if (Math.abs(yb - yt) < 0.0005) return 0;
-        if (yb > yt) {
-          const s = (Math.pow(yb, 0.56) - Math.pow(yt, 0.57)) * 1.14;
-          return s < 0.1 ? 0 : (s - 0.027) * 100;
-        }
-        const s = (Math.pow(yb, 0.65) - Math.pow(yt, 0.62)) * 1.14;
-        return s > -0.1 ? 0 : (s + 0.027) * 100;
+      function oklabDeltaL(txtHex, bgHex) {
+        return hexToOklch(bgHex).L - hexToOklch(txtHex).L;
       }
 
       // --- State ---
@@ -2132,17 +2123,25 @@ function buildHtml({ dataset, mdsMeta, target }) {
 
       const TOTAL_CONSOLES = ERAS.reduce((acc, g) => acc + g.consoles.length, 0);
 
+      function safeDecode(s) {
+        try {
+          return decodeURIComponent(s);
+        } catch {
+          return s;
+        }
+      }
+
       function parseUrlHash(rawHash) {
         const cleaned = String(rawHash || '').replace(/^#/, '').trim();
         if (!cleaned) return {};
         const parts = cleaned.split('&');
         const out = {};
-        if (parts[0] && !parts[0].includes('=')) out.slug = decodeURIComponent(parts[0]);
+        if (parts[0] && !parts[0].includes('=')) out.slug = safeDecode(parts[0]);
         for (const p of parts) {
           const eq = p.indexOf('=');
           if (eq <= 0) continue;
-          const k = decodeURIComponent(p.slice(0, eq));
-          const v = decodeURIComponent(p.slice(eq + 1));
+          const k = safeDecode(p.slice(0, eq));
+          const v = safeDecode(p.slice(eq + 1));
           out[k] = v;
         }
         return out;
@@ -2593,11 +2592,11 @@ function buildHtml({ dataset, mdsMeta, target }) {
       } else {
         envWrap.innerHTML =
           '<button type="button" id="btn-share-url" title="Copy direct link to this theme">Share Link</button>' +
-          '<a class="btn-link" href="vscode:extension/idesofmerge.console-palette" title="Open extension in VS Code">Install in VS Code</a>' +
-          '<a class="btn-link" href="https://github.com/idesofmerge/console-palette" target="_blank" rel="noopener">GitHub ↗</a>';
+          '<a class="btn-link" href="https://github.com/IDEsOfMerge/console-palette/releases/latest" target="_blank" rel="noopener noreferrer" title="Download the latest Console Palette .vsix release from GitHub">Download .vsix ↗</a>' +
+          '<a class="btn-link" href="https://github.com/IDEsOfMerge/console-palette" target="_blank" rel="noopener noreferrer">GitHub ↗</a>';
         footLinks.innerHTML =
-          '<a href="https://github.com/idesofmerge/console-palette#color-science" target="_blank" rel="noopener">Color-Science Write-Up</a> · ' +
-          '<a href="https://github.com/idesofmerge/console-palette" target="_blank" rel="noopener">MIT License</a>';
+          '<a href="https://github.com/IDEsOfMerge/console-palette#color-science" target="_blank" rel="noopener noreferrer">Color-Science Write-Up</a> · ' +
+          '<a href="https://github.com/IDEsOfMerge/console-palette" target="_blank" rel="noopener noreferrer">MIT License</a>';
 
         document.getElementById('btn-share-url').addEventListener('click', () => {
           const url = window.location.origin + window.location.pathname + buildShareHash();
@@ -2867,7 +2866,7 @@ function buildHtml({ dataset, mdsMeta, target }) {
         card.appendChild(pre);
 
         const fgW = wcag(sim.fg, sim.bg).toFixed(2);
-        const fgLc = Math.abs(apcaLc(sim.fg, sim.bg)).toFixed(1);
+        const fgDl = Math.abs(oklabDeltaL(sim.fg, sim.bg)).toFixed(3);
         const crit = computeMinCritDe(sim);
         const cvdText = th.slug === 'gameboy-dark'
           ? 'DMG-01 Mono (' + crit.minCritDe.toFixed(1) + ')'
@@ -2880,7 +2879,7 @@ function buildHtml({ dataset, mdsMeta, target }) {
         metrics.style.color = sim.fgSecondary;
         metrics.innerHTML =
           '<span>WCAG fg/bg <strong style="color:' + sim.fg + '">' + fgW + ':1</strong></span>' +
-          '<span>APCA |Lc| <strong style="color:' + sim.fg + '">' + fgLc + '</strong></span>' +
+          '<span>OKLab |ΔL| <strong style="color:' + sim.fg + '">' + fgDl + '</strong></span>' +
           '<span style="color:' + sim.type + '">' + escHtml(cvdText) + '</span>';
         card.appendChild(metrics);
 
@@ -3743,10 +3742,10 @@ function buildHtml({ dataset, mdsMeta, target }) {
         document.getElementById('wb-ansi-head').style.color = c.fgMuted;
 
         const fgW = wcag(c.fg, c.bg).toFixed(2);
-        const fgLc = Math.abs(apcaLc(c.fg, c.bg)).toFixed(1);
+        const fgDl = Math.abs(oklabDeltaL(c.fg, c.bg)).toFixed(3);
         document.getElementById('wb-console-lines').innerHTML =
           '<div><span style="color:' + c.kw + ';font-weight:700">&gt;</span> <span style="color:' + c.fn + '">audit_palette</span><span style="color:' + c.fgPunct + '">(</span><span style="color:' + c.str + '">"' + escHtml(th.slug) + '"</span><span style="color:' + c.fgPunct + '">)</span></div>' +
-          '<div style="color:' + c.fgSecondary + ';margin-top:2px">✔ fg/bg = <span style="color:' + c.num + '">' + fgW + ':1</span> (APCA |Lc| <span style="color:' + c.num + '">' + fgLc + '</span>) · min critical pair ΔE*ab = <span style="color:' + c.type + '">' + minCritDe.toFixed(1) + '</span> (' + minPairNames + ')</div>';
+          '<div style="color:' + c.fgSecondary + ';margin-top:2px">✔ fg/bg = <span style="color:' + c.num + '">' + fgW + ':1</span> (OKLab |ΔL| <span style="color:' + c.num + '">' + fgDl + '</span>) · min critical pair ΔE*ab = <span style="color:' + c.type + '">' + minCritDe.toFixed(1) + '</span> (' + minPairNames + ')</div>';
 
         const ansiOrder = [
           'black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white',
@@ -3774,7 +3773,7 @@ function buildHtml({ dataset, mdsMeta, target }) {
           th.slug === 'gameboy-dark'
             ? '1989 DMG-01 Monochrome LCD Tribute'
             : 'Critical CVD min ΔE*ab: ' + minCritDe.toFixed(1);
-        document.getElementById('sb-contrast').textContent = 'WCAG ' + fgW + ':1 · |Lc| ' + fgLc;
+        document.getElementById('sb-contrast').textContent = 'WCAG ' + fgW + ':1 · |ΔL| ' + fgDl;
         document.getElementById('sb-label').textContent = th.label;
 
         // Audit Table
@@ -3786,7 +3785,7 @@ function buildHtml({ dataset, mdsMeta, target }) {
           const ok = hexToOklch(hex);
           const wBg = wcag(hex, c.bg);
           const wLine = wcag(hex, c.bgLine);
-          const lc = Math.abs(apcaLc(hex, c.bg));
+          const dl = Math.abs(oklabDeltaL(hex, c.bg));
           if (wBg < minRoleW) minRoleW = wBg;
 
           const tr = document.createElement('tr');
@@ -3798,7 +3797,7 @@ function buildHtml({ dataset, mdsMeta, target }) {
             '<td>' + (ok.L * 100).toFixed(1) + '% · ' + ok.C.toFixed(3) + ' · ' + ok.H.toFixed(0) + '°</td>' +
             '<td><strong>' + wBg.toFixed(2) + ':1</strong></td>' +
             '<td>' + wLine.toFixed(2) + ':1</td>' +
-            '<td>' + lc.toFixed(1) + '</td>';
+            '<td>' + dl.toFixed(3) + '</td>';
           tr.addEventListener('click', () => copyText(hex, 'Copied ' + roleLabel + ' (' + hex + ')'));
           tbody.appendChild(tr);
         });

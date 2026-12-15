@@ -173,7 +173,7 @@ def build_retro_banner_svg(mode: str) -> str:
   </g>
 
   <text x="480" y="264" text-anchor="middle" font-family="'DejaVu Sans Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" font-weight="600" letter-spacing="1.2" fill="{text_c}">39 ICONIC GAMING CONSOLES  ·  78 LIGHT &amp; DARK THEMES  ·  VS CODE / POSITRON</text>
-  <text x="480" y="282" text-anchor="middle" font-family="'DejaVu Sans Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="500" letter-spacing="1.2" fill="{muted_c}">OKLCH COLORIMETRY  ·  100% WCAG AA  ·  APCA-W3  ·  CIEDE2000  ·  CVD SAFE</text>
+  <text x="480" y="282" text-anchor="middle" font-family="'DejaVu Sans Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="500" letter-spacing="1.2" fill="{muted_c}">OKLCH COLORIMETRY  ·  100% WCAG AA  ·  OKLAB |ΔL|  ·  CIEDE2000  ·  CVD SAFE</text>
 </svg>
 '''
 

@@ -12,7 +12,7 @@ Console Palette ships with **zero runtime `npm` dependencies** and generates all
 
 ```text
 palettes/<slug>-{light,dark}.js   (~45 named hardware tokens + 16 ANSI colors + console metadata)
-scripts/color-science.js          (OKLCH synthesis, WCAG 2.1, APCA-W3, CIEDE2000, Machado 2009 CVD)
+scripts/color-science.js          (OKLCH synthesis, WCAG 2.1, OKLab |ΔL|, CIEDE2000, Machado 2009 CVD)
         │
         ▼   npm run build
         ├── themes/<slug>-{light,dark}-color-theme.json   (full VS Code + Positron theme JSON)
@@ -32,7 +32,7 @@ Every palette is synthesized in **OKLCH** perceptual color space and must pass a
 
 - **WCAG 2.1 AA contrast (`≥ 4.5:1`)** — all **20 foreground & syntax roles** must achieve `≥ 4.5:1` on `editor.background` (`bg`) and `≥ 3.8:1` on `editor.lineHighlightBackground` (`bgLine`). Primary body text (`fg` on `bg`) requires `≥ 7.0:1` (`≥ 5.8:1` for authentic monochrome hardware tributes such as `gameboy-dark`), `fg` on `bgSidebar` requires `≥ 4.5:1`, and `fgSecondary` on `bgActivity` requires `≥ 3.5:1`.
 - **ANSI terminal contrast & hue fidelity** — all **16 ANSI terminal colors** are verified for contrast (`≥ 4.2:1`, `brightBlack ≥ 3.5:1`) while staying within canonical OKLCH hue bands so red errors, green diffs, and cyan/blue diagnostics remain semantically recognizable.
-- **APCA-W3 spatial contrast & figure–ground hierarchy** — primary body text (`fg` on `bg`) clears `|Lc| ≥ 70` (`≥ 55` monochrome), while comments (`fgComment`) clear WCAG AA (`≥ 4.5:1`) yet remain perceptually subordinate (`commentBg ≤ fgBg − 2.0`) so documentation never competes with active code.
+- **OKLab perceptual lightness contrast (`|ΔL|`) & figure–ground hierarchy** — primary body text (`fg` on `bg`) clears `|ΔL| ≥ 0.62` (`≥ 0.45` monochrome), while comments (`fgComment`) clear WCAG AA (`≥ 4.5:1`) yet remain perceptually subordinate (`commentBg ≤ fgBg − 2.0`) so documentation never competes with active code.
 - **CIEDE2000 distinctness (`ΔE₀₀ ≥ 8.5`)** — adjacent semantic syntax pairs must stay `≥ 8.5 ΔE₀₀` apart in normal vision with zero duplicate hexes across paired roles.
 - **Machado et al. (2009) CVD resilience (`≥ 10 ΔE*ab`)** — critical adjacent syntax pairs (`keyword`, `storage`, `string`, `function`, `type`, `number`, `error`) are simulated under protanopia, deuteranopia, and tritanopia. Severe collisions (`< 5 ΔE*ab`) fail the build; polychromatic themes must stagger OKLCH lightness (`L`) alongside hue to hold `≥ 10 ΔE*ab` across all three cone deficiencies.
 - **Verified `positron*` key provenance** — every Positron IDE workbench color key is checked against the confirmed upstream registry (`src/vs/workbench/common/theme.ts` in `posit-dev/positron`). Unrecognized `positron*` keys fail validation.
@@ -66,7 +66,7 @@ When adding a new console or refreshing analytical figures and README media:
 
 ```sh
 node scripts/generate-readme-catalog.js           # Refresh the README catalog swatch table
-node scripts/export-color-data.js                 # Export Lab + OKLCH + WCAG + APCA CSV to analysis/data/colors.csv
+node scripts/export-color-data.js                 # Export Lab + OKLCH + WCAG + OKLab ΔL CSV to analysis/data/colors.csv
 python3 scripts/generate-color-science-assets.py  # Regenerate color-science plots, audit CSVs & metro map
 python3 scripts/generate-icon.py                  # Regenerate extension icon (icon.png)
 python3 scripts/generate-banner.py                # Regenerate Dark/Light README banners

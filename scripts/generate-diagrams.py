@@ -485,11 +485,11 @@ def build_pipeline_svg(mode: str) -> str:
   <text x="{val_x + val_w - 42:.1f}" y="{val_y + 17.5:.1f}" text-anchor="middle" font-family="{FONT_MONO}" font-size="8" font-weight="700" letter-spacing="0.5" fill="{a_val["fg"]}">AUDIT GATE</text>
   <text x="{val_x + 13:.1f}" y="{val_y + 33:.1f}" font-family="{FONT_MONO}" font-size="11.5" font-weight="700" fill="{t["text"]}">scripts/validate.js</text>
   <line x1="{val_x + 13:.1f}" y1="{val_y + 42:.1f}" x2="{val_x + val_w - 12:.1f}" y2="{val_y + 42:.1f}" stroke="{t["border_soft"]}" stroke-width="1"/>
-  <text x="{val_x + 13:.1f}" y="{val_y + 58:.1f}" font-family="{FONT_SANS}" font-size="10.0" fill="{t["text_sub"]}"><tspan fill="{green_c}" font-weight="700">✓</tspan> 1,560/1,560 WCAG AA + APCA</text>
+  <text x="{val_x + 13:.1f}" y="{val_y + 58:.1f}" font-family="{FONT_SANS}" font-size="10.0" fill="{t["text_sub"]}"><tspan fill="{green_c}" font-weight="700">✓</tspan> 1,560/1,560 WCAG AA + OKLab |ΔL|</text>
   <text x="{val_x + 13:.1f}" y="{val_y + 74:.1f}" font-family="{FONT_SANS}" font-size="10.0" fill="{t["text_sub"]}"><tspan fill="{green_c}" font-weight="700">✓</tspan> CIEDE2000 + Machado CVD</text>
   <text x="{val_x + 13:.1f}" y="{val_y + 90:.1f}" font-family="{FONT_SANS}" font-size="10.0" fill="{t["text_sub"]}"><tspan fill="{green_c}" font-weight="700">✓</tspan> Zero-CDN Explorer CSP</text>
   <text x="{val_x + 13:.1f}" y="{val_y + 106:.1f}" font-family="{FONT_SANS}" font-size="10.0" fill="{t["text_sub"]}"><tspan fill="{green_c}" font-weight="700">✓</tspan> 11,856 verified Positron keys</text>
-  <text x="{val_x + 13:.1f}" y="{val_y + 122:.1f}" font-family="{FONT_SANS}" font-size="10.0" fill="{t["text_sub"]}"><tspan fill="{green_c}" font-weight="700">✓</tspan> 51 unit tests (node --test)</text>'''
+  <text x="{val_x + 13:.1f}" y="{val_y + 122:.1f}" font-family="{FONT_SANS}" font-size="10.0" fill="{t["text_sub"]}"><tspan fill="{green_c}" font-weight="700">✓</tspan> 56 unit tests (node --test)</text>'''
 
     a_ok = acc["emerald"]
     ok_x, ok_y, ok_w, ok_h = c4_x, 352.0, c4_w, 64.0
@@ -567,7 +567,7 @@ def build_pipeline_svg(mode: str) -> str:
 {mini_sw}
 
 {box_card(c2_x, 96, c2_w, 76, "generate-themes.js", ["OKLCH perceptual mixing", "& Positron key synthesis"], "sapphire", tag="SCRIPTS")}
-{box_card(c2_x, 202, c2_w, 76, "color-science.js", ["OKLCH · WCAG · APCA", "CIEDE2000 · Machado CVD"], "violet", tag="SHARED")}
+{box_card(c2_x, 202, c2_w, 76, "color-science.js", ["OKLCH · WCAG · OKLab |ΔL|", "CIEDE2000 · Machado CVD"], "violet", tag="SHARED")}
 {box_card(c2_x, 304, c2_w, 76, "generate-explorer.js", ["Zero-CDN self-contained", "interactive HTML bundles"], "teal", tag="SCRIPTS")}
 
 {artifact_card(c3_x, 92,  c3_w, 44, "theme-metadata.json", "console · maker · mode · slug · year", "gold")}

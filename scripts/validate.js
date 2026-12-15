@@ -8,8 +8,9 @@
 //   3. Valid #RRGGBB / #RRGGBBAA hex syntax on every theme color key
 //   4. Every `positron*` color key drawn strictly from Positron's confirmed source
 //      list (src/vs/workbench/common/theme.ts on posit-dev/positron)
-//   5. Multi-gate colorimetric audit (WCAG 2.1, APCA, CIEDE2000, CVD) via color-science.js
-//   6. Existence of icon and walkthrough media files referenced in package.json
+//   5. Multi-gate colorimetric audit (WCAG 2.1, OKLab |ΔL|, CIEDE2000, CVD) via color-science.js
+//   6. Effective @vscode/vsce@4.1.1 TagsProcessor tag count (<= 30) & extensionKind
+//   7. Existence of icon and walkthrough media files referenced in package.json
 // Run with: node scripts/validate.js
 
 const fs = require('fs');
@@ -22,6 +23,111 @@ const THEMES_DIR = path.join(ROOT_DIR, 'themes');
 const PACKAGE_JSON = path.join(ROOT_DIR, 'package.json');
 const META_JSON = path.join(ROOT_DIR, 'theme-metadata.json');
 const EXPECTED_THEME_COUNT = 78;
+const MAX_EFFECTIVE_TAGS = 30;
+
+// Exact @vscode/vsce@4.1.1 TagsProcessor.Keywords table (36 entries)
+const VSCE_DESCRIPTION_KEYWORDS = {
+  git: ['git'],
+  npm: ['node'],
+  spell: ['markdown'],
+  bootstrap: ['bootstrap'],
+  lint: ['linters'],
+  linting: ['linters'],
+  react: ['javascript'],
+  js: ['javascript'],
+  node: ['javascript', 'node'],
+  'c++': ['c++'],
+  Cplusplus: ['c++'],
+  xml: ['xml'],
+  angular: ['javascript'],
+  jquery: ['javascript'],
+  php: ['php'],
+  python: ['python'],
+  latex: ['latex'],
+  ruby: ['ruby'],
+  java: ['java'],
+  erlang: ['erlang'],
+  sql: ['sql'],
+  nodejs: ['node'],
+  'c#': ['c#'],
+  css: ['css'],
+  javascript: ['javascript'],
+  ftp: ['ftp'],
+  haskell: ['haskell'],
+  unity: ['unity'],
+  terminal: ['terminal'],
+  powershell: ['powershell'],
+  laravel: ['laravel'],
+  meteor: ['meteor'],
+  emmet: ['emmet'],
+  eslint: ['linters'],
+  tfs: ['tfs'],
+  rust: ['rust'],
+};
+
+function escapeRegExp(str) {
+  return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function computeEffectiveVsceTags(pkg) {
+  const keywords = Array.isArray(pkg.keywords) ? pkg.keywords : [];
+  const contributes = pkg.contributes || {};
+  const doesContribute = (...properties) => {
+    let obj = contributes;
+    for (const prop of properties) {
+      if (!obj) return false;
+      obj = obj[prop];
+    }
+    return Boolean(obj && obj.length > 0);
+  };
+  const colorThemes = doesContribute('themes') ? ['theme', 'color-theme'] : [];
+  const iconThemes = doesContribute('iconThemes') ? ['theme', 'icon-theme'] : [];
+  const productIconThemes = doesContribute('productIconThemes') ? ['theme', 'product-icon-theme'] : [];
+  const snippets = doesContribute('snippets') ? ['snippet'] : [];
+  const keybindings = doesContribute('keybindings') ? ['keybindings'] : [];
+  const debuggers = doesContribute('debuggers') ? ['debuggers'] : [];
+  const json = doesContribute('jsonValidation') ? ['json'] : [];
+  const remoteMenu = doesContribute('menus', 'statusBar/remoteIndicator') ? ['remote-menu'] : [];
+  const chatParticipants = doesContribute('chatParticipants') ? ['chat-participant'] : [];
+  const languageModelTools = doesContribute('languageModelTools') ? ['tools', 'language-model-tools'] : [];
+  const languageModels = doesContribute('languageModelChatProviders') ? ['language-models'] : [];
+  const mcp = doesContribute('modelContextServerCollections') ? ['mcp', 'language-model-tools'] : [];
+  const description = typeof pkg.description === 'string' ? pkg.description : '';
+  const descriptionKeywords = Object.keys(VSCE_DESCRIPTION_KEYWORDS).reduce(
+    (acc, k) =>
+      acc.concat(
+        new RegExp('\\b(?:' + escapeRegExp(k) + ')(?!\\w)', 'gi').test(description)
+          ? VSCE_DESCRIPTION_KEYWORDS[k]
+          : []
+      ),
+    []
+  );
+  const tags = new Set([
+    ...keywords,
+    ...colorThemes,
+    ...iconThemes,
+    ...productIconThemes,
+    ...snippets,
+    ...keybindings,
+    ...debuggers,
+    ...json,
+    ...remoteMenu,
+    ...chatParticipants,
+    ...languageModelTools,
+    ...languageModels,
+    ...mcp,
+    ...descriptionKeywords,
+  ]);
+  return [...tags].filter((tag) => Boolean(tag));
+}
+
+function hasExternalResourceUrl(html) {
+  if (/<(?:script|img)\b[^>]+(?:src|href)=["']https?:\/\//i.test(html)) return true;
+  const linkTags = html.match(/<link\b[^>]*>/gi) || [];
+  return linkTags.some(
+    (tag) => /\bhref=["']https?:\/\//i.test(tag) && !/\brel=["']canonical["']/i.test(tag)
+  );
+}
 
 const CONFIRMED_POSITRON_KEYS = new Set([
   'positronError.foreground', 'positronScrollBar.border',
@@ -84,6 +190,14 @@ function main() {
   }
   if (!Array.isArray(meta) || meta.length !== EXPECTED_THEME_COUNT) {
     fail(`theme-metadata.json has ${meta?.length} entries, expected ${EXPECTED_THEME_COUNT}`);
+  }
+
+  // Verify effective @vscode/vsce@4.1.1 TagsProcessor tag count (<= 30)
+  const effectiveTags = computeEffectiveVsceTags(pkg);
+  if (effectiveTags.length > MAX_EFFECTIVE_TAGS) {
+    fail(
+      `package.json yields ${effectiveTags.length} effective @vscode/vsce tags (max ${MAX_EFFECTIVE_TAGS}): ${effectiveTags.join(', ')}`
+    );
   }
 
   // Verify contributes.commands and contributes.configuration schemas
@@ -212,7 +326,7 @@ function main() {
     }
     const html = fs.readFileSync(abs, 'utf8');
     // Ensure 100% offline / zero-CDN compliance (no external script, stylesheet, or image URLs)
-    if (/<(?:script|link|img)\b[^>]+(?:src|href)=["']https?:\/\//i.test(html)) {
+    if (hasExternalResourceUrl(html)) {
       fail(`${target.rel}: contains external HTTP(S) script/stylesheet/image URL; Explorer must be 100% self-contained`);
     }
     if (target.requirePlaceholders && (!html.includes('{{CSP_META}}') || !html.includes('{{CSP_NONCE}}'))) {
@@ -232,7 +346,7 @@ function main() {
 
   if (process.exitCode !== 1) {
     console.log(
-      `OK: ${themeFiles.length} theme files valid, ${totalPositronKeys} positron* key usages verified, Explorer bundles verified, all WCAG/APCA/CIEDE2000/CVD gates clear.`
+      `OK: ${themeFiles.length} theme files valid, ${totalPositronKeys} positron* key usages verified, ${effectiveTags.length}/${MAX_EFFECTIVE_TAGS} vsce tags, Explorer bundles verified, all WCAG/OKLab |ΔL|/CIEDE2000/CVD gates clear.`
     );
   }
 }

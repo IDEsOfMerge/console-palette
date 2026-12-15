@@ -241,7 +241,7 @@ def build_frame_svg(bundle: dict, idx: int, total: int, toggle_target: str = "")
     code_lines = [
         [("# Console Palette — OKLCH perceptual theme engine", cm, "italic")],
         [("from ", kw, "bold"), ("dataclasses ", var, ""), ("import ", kw, "bold"), ("dataclass", ty, "")],
-        [("from ", kw, "bold"), ("color_science ", var, ""), ("import ", kw, "bold"), ("wcag_ratio", fn, ""), (", ", pun, ""), ("apca_lc", fn, ""), (", ", pun, ""), ("cvd_audit", fn, "")],
+        [("from ", kw, "bold"), ("color_science ", var, ""), ("import ", kw, "bold"), ("wcag_ratio", fn, ""), (", ", pun, ""), ("oklab_dl", fn, ""), (", ", pun, ""), ("cvd_audit", fn, "")],
         [],
         [("@dataclass", dec, ""), ("(", pun, ""), ("frozen", par, ""), ("=", pun, ""), ("True", st, "bold"), (")", pun, "")],
         [("class ", kw, "bold"), ("HardwareGate", ty, "bold"), (":", pun, "")],

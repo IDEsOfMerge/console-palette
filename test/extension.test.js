@@ -32,6 +32,8 @@ function createVscodeMock(initialSettings = {}) {
   const showQuickPickCalls = [];
   const clipboardWrites = [];
   let nextQuickPickResult = undefined;
+  let failOnUpdate = null;
+  let failOnClipboard = null;
 
   function makeConfigChangeEvent(changedKeys) {
     const keys = Array.isArray(changedKeys) ? changedKeys : [changedKeys];
@@ -114,6 +116,10 @@ function createVscodeMock(initialSettings = {}) {
           },
           update(key, value, target) {
             const fullKey = resolveKey(key);
+            if (failOnUpdate) {
+              const err = typeof failOnUpdate === 'function' ? failOnUpdate(fullKey, value) : failOnUpdate;
+              if (err) return Promise.reject(err);
+            }
             updateCalls.push({ section: section || '', key, fullKey, value, target });
             settings.set(fullKey, value);
             fireConfigChange(fullKey);
@@ -331,6 +337,9 @@ function createVscodeMock(initialSettings = {}) {
     env: {
       clipboard: {
         writeText(text) {
+          if (failOnClipboard) {
+            return Promise.reject(failOnClipboard);
+          }
           clipboardWrites.push(text);
           return Promise.resolve();
         },
@@ -356,11 +365,18 @@ function createVscodeMock(initialSettings = {}) {
     setNextQuickPickResult(val) {
       nextQuickPickResult = val;
     },
+    setFailOnUpdate(err) {
+      failOnUpdate = err;
+    },
+    setFailOnClipboard(err) {
+      failOnClipboard = err;
+    },
   };
 }
 
-function setupExtension(initialSettings = {}) {
+function setupExtension(initialSettings = {}, options = {}) {
   const mock = createVscodeMock(initialSettings);
+  const extPath = options.extensionPath || REPO_ROOT;
 
   Module._load = function mockedLoad(request, parent, isMain) {
     if (request === 'vscode') {
@@ -373,8 +389,8 @@ function setupExtension(initialSettings = {}) {
   const ext = require(EXTENSION_MODULE_PATH);
 
   const context = {
-    extensionPath: REPO_ROOT,
-    extensionUri: mock.vscode.Uri.file(REPO_ROOT),
+    extensionPath: extPath,
+    extensionUri: mock.vscode.Uri.file(extPath),
     subscriptions: [],
   };
 
@@ -798,6 +814,68 @@ describe('extension: openExplorer', () => {
     await panel.webview._emitDidReceiveMessage({ type: 'copyText', text: '#5442BA' });
     assert.deepEqual(mock.clipboardWrites, ['#5442BA']);
   });
+
+  it('contains webview message handler errors and disposes leaked panel cleanly when buildWebviewHtml throws', async () => {
+    const { mock, invokeCommand } = setupExtension({ 'workbench.colorTheme': 'SNES Light' });
+
+    await invokeCommand('consolePalette.openExplorer');
+    const panel = mock.webviewPanels[0];
+
+    mock.setFailOnUpdate(new Error('config locked'));
+    await panel.webview._emitDidReceiveMessage({ type: 'applyTheme', label: 'Nintendo 64 Dark' });
+    assert.ok(
+      mock.errorMessages.some((m) =>
+        m.msg.includes('Console Palette: failed to handle Explorer action -- config locked')
+      )
+    );
+    mock.setFailOnUpdate(null);
+
+    mock.setFailOnClipboard(new Error('clipboard unavailable'));
+    await panel.webview._emitDidReceiveMessage({ type: 'copyText', text: '#5442BA' });
+    assert.ok(
+      mock.errorMessages.some((m) =>
+        m.msg.includes('Console Palette: failed to handle Explorer action -- clipboard unavailable')
+      )
+    );
+    mock.setFailOnClipboard(null);
+
+    // HTML load failure disposes the newly created panel and clears explorerPanel so reopening works cleanly.
+    const missingDir = path.join(REPO_ROOT, '__missing_explorer_dir__');
+    const failedEnv = setupExtension({ 'workbench.colorTheme': 'SNES Light' }, { extensionPath: missingDir });
+    await failedEnv.invokeCommand('consolePalette.openExplorer');
+    assert.equal(failedEnv.mock.webviewPanels.length, 1);
+    assert.equal(failedEnv.mock.webviewPanels[0].disposed, true);
+    assert.ok(failedEnv.mock.errorMessages[0].msg.includes('Console Palette: failed to open Explorer -- '));
+
+    failedEnv.context.extensionPath = REPO_ROOT;
+    await failedEnv.invokeCommand('consolePalette.openExplorer');
+    assert.equal(failedEnv.mock.webviewPanels.length, 2);
+    assert.equal(failedEnv.mock.webviewPanels[1].disposed, false);
+    assert.ok(failedEnv.mock.webviewPanels[1].webview.html.includes('id="map-strip"'));
+  });
+
+  it('contains async apply errors in pickTheme and pickSimilarTheme onDidAccept handlers', async () => {
+    const { mock, invokeCommand } = setupExtension({ 'workbench.colorTheme': 'SNES Light' });
+
+    await invokeCommand('consolePalette.pickTheme');
+    const qp1 = mock.quickPicks[0];
+    const target1 = qp1.items.find((i) => i.themeLabel === 'PlayStation Dark');
+    mock.setFailOnUpdate(new Error('write denied'));
+    await qp1._emitDidAccept([target1]);
+    assert.ok(
+      mock.errorMessages.some((m) => m.msg.includes('Console Palette: failed to apply theme -- write denied'))
+    );
+
+    mock.setFailOnUpdate(null);
+    await invokeCommand('consolePalette.pickSimilarTheme');
+    const qp2 = mock.quickPicks[1];
+    const target2 = qp2.items.find((i) => i.themeLabel);
+    mock.setFailOnUpdate(new Error('similar write denied'));
+    await qp2._emitDidAccept([target2]);
+    assert.ok(
+      mock.errorMessages.some((m) => m.msg.includes('Console Palette: failed to apply theme -- similar write denied'))
+    );
+  });
 });
 
 describe('extension: exported pure helpers', () => {
@@ -835,5 +913,43 @@ describe('extension: exported pure helpers', () => {
     assert.ok(rendered.includes("script-src 'nonce-TEST_NONCE_123'"));
     assert.ok(rendered.includes('<script nonce="TEST_NONCE_123">'));
     assert.ok(rendered.includes('data-initial-theme="SNES &amp; &quot;Light&quot; $&amp;"'));
+  });
+
+  it('hardens buildWebviewHtmlFromSource against CSP3 delimiter breakouts, whitespace/newlines, $& expansion, and chained placeholders', () => {
+    const { ext } = setupExtension();
+
+    const rawHtml =
+      '<html><head>{{CSP_META}}{{CSP_META}}</head><body data-initial-theme=""><div data-initial-theme=""></div><script nonce="{{CSP_NONCE}}"></script><script nonce="{{CSP_NONCE}}"></script></body></html>';
+    const hostileCspSource =
+      'https://csp.example" /><script>alert(1)&</script>; script-src \'unsafe-inline\',\r\n\x00';
+    const hostileNonce = 'NONCE"><tag>&\' ;script-src, \t\n$&ABC';
+    const hostileInitialTheme = 'SNES & "Dark" $& $1 $$ {{CSP_NONCE}}';
+
+    const rendered = ext.buildWebviewHtmlFromSource(
+      rawHtml,
+      hostileCspSource,
+      hostileNonce,
+      hostileInitialTheme
+    );
+
+    assert.equal(rendered.includes("; script-src 'unsafe-inline'"), false);
+    assert.equal(rendered.includes('<script>alert(1)'), false);
+    assert.equal(rendered.includes('\r'), false);
+    assert.equal(rendered.includes('\n'), false);
+    assert.equal(rendered.includes('\t'), false);
+    assert.ok(
+      rendered.includes("script-src 'nonce-NONCE&quot;&gt;&lt;tag&gt;&amp;script-src$&amp;ABC';"),
+      `Unexpected nonce in CSP meta: ${rendered}`
+    );
+    const scriptNonceMatches =
+      rendered.match(/<script nonce="NONCE&quot;&gt;&lt;tag&gt;&amp;script-src\$&amp;ABC"><\/script>/g) || [];
+    assert.equal(scriptNonceMatches.length, 2);
+
+    assert.equal((rendered.match(/<meta http-equiv="Content-Security-Policy"/g) || []).length, 1);
+    assert.ok(rendered.includes('/>{{CSP_META}}</head>'));
+    assert.ok(rendered.includes('<div data-initial-theme=""></div>'));
+    assert.ok(
+      rendered.includes('data-initial-theme="SNES &amp; &quot;Dark&quot; $&amp; $1 $$ {{CSP_NONCE}}"')
+    );
   });
 });
